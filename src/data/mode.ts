@@ -39,7 +39,7 @@ export function getMode(): AppMode {
 // Only a successful response confirms the key was accepted.
 export async function validateApiKey(key: string): Promise<boolean> {
   try {
-    await axios.get(`${getBaseUrl()}/v1/transfers`, { headers: { 'X-API-Key': key } })
+    await axios.get(`${getBaseUrl()}/v3/customers`, { params: { limit: 1 }, headers: { 'X-API-Key': key } })
     return true
   } catch {
     return false
