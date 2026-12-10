@@ -14,7 +14,7 @@ function nameOf(c: Customer): string {
 }
 
 // "Log in as" picker. Demo: switch between seeded personas. Live: list the
-// merchant's Swipelux customers (GET /v1/customers). Session entry, not auth.
+// merchant's Swipelux customers (GET /v3/customers). Session entry, not auth.
 export function CustomerSwitcher({ trigger }: { trigger: ReactNode }) {
   const { source, mode, customerId, reload } = useApp()
   const [open, setOpen] = useState(false)

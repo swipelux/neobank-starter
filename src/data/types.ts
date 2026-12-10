@@ -1,5 +1,5 @@
-// Domain model + the DataSource interface. Shapes ported from the v1 Swipelux
-// API layer — they describe what the UI reads, not the full API surface.
+// Domain model + the DataSource interface. They describe what the UI reads,
+// not the full Swipelux API surface (src/data/live maps API v3 onto them).
 
 export type VerificationStatus = 'not_started' | 'pending' | 'approved' | 'rejected'
 
@@ -144,6 +144,8 @@ export interface CreateRecipientAccountInput {
 }
 
 export interface PayoutQuoteInput {
+  // v3 quotes belong to a customer; live mode needs it, demo ignores it.
+  customerId?: string
   fromWalletId: string
   amount: number
   currency?: string
@@ -152,6 +154,9 @@ export interface PayoutQuoteInput {
 }
 
 export interface PayoutInput {
+  customerId?: string
+  // The quote the user confirmed. Live mode executes exactly that quote.
+  quoteId?: string
   fromWalletId: string
   amount: number
   currency?: string

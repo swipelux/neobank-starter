@@ -24,6 +24,18 @@ export default function Onboarding() {
   // retry continues from the failed step instead of creating duplicates.
   const [customer, setCustomer] = useState<Customer | null>(null)
   const [wallet, setWallet] = useState<Wallet | null>(null)
+  // A bank account needs a capability the customer may not be offered (v3),
+  // so its failure ends onboarding without an IBAN instead of blocking it.
+  const [bankError, setBankError] = useState<string | null>(null)
+
+  async function openBankAccount(customerId: string, walletId: string): Promise<string | null> {
+    try {
+      await source.createAccount(customerId, { type: 'sepa', currency: 'EUR', country: 'IE', targetWallet: walletId, label: 'Main EUR account' })
+      return null
+    } catch (err) {
+      return err instanceof Error ? err.message : 'The bank account could not be opened.'
+    }
+  }
 
   async function run() {
     setError(null)
@@ -44,7 +56,7 @@ export default function Onboarding() {
         setWallet(wal)
       }
       current = 3; setStep(3)
-      await source.createAccount(cust.id, { type: 'sepa', currency: 'EUR', country: 'IE', targetWallet: wal.id, label: 'Main EUR account' })
+      setBankError(await openBankAccount(cust.id, wal.id))
       setStep(4)
       track('onboarding.completed', {})
       if (mode === 'live') setCustomerId(cust.id)
@@ -62,8 +74,9 @@ export default function Onboarding() {
         <CheckCircle2 className="size-14 text-success" />
         <h1 className="text-xl font-extrabold">Account ready</h1>
         <p className="text-sm text-muted-foreground">
-          Customer, verification, wallet and IBAN — all provisioned through the Swipelux API.
-          Verification completes in a few seconds.
+          {bankError
+            ? `Customer, verification and wallet — provisioned through the Swipelux API. IBAN not opened: ${bankError}`
+            : 'Customer, verification, wallet and IBAN — all provisioned through the Swipelux API. Verification completes in a few seconds.'}
         </p>
         <Button asChild onClick={() => reload()}><Link to="/">Open {brand.name}</Link></Button>
       </div>
