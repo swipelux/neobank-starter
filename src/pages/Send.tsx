@@ -99,7 +99,7 @@ export default function Send() {
     setBusy(true); setError(null)
     try {
       const q = await source.createPayoutQuote({
-        fromWalletId: wallet.id, amount: amountNum, currency: selectedCurrency,
+        customerId, fromWalletId: wallet.id, amount: amountNum, currency: selectedCurrency,
         toAccountId: selected.account.id, toCurrency: selected.account.currency ?? 'EUR',
       })
       setQuote({ ...q, from: { ...q.from, amount: amountNum, currency: selectedCurrency } })
@@ -115,7 +115,7 @@ export default function Send() {
     setBusy(true); setError(null)
     try {
       const transfer = await source.createPayout({
-        fromWalletId: wallet.id, amount: amountNum, currency: selectedCurrency,
+        customerId, quoteId: quote?.id, fromWalletId: wallet.id, amount: amountNum, currency: selectedCurrency,
         toId: selected.account.id, toCurrency: selected.account.currency ?? 'EUR',
         kind: 'bank',
       })
@@ -135,7 +135,7 @@ export default function Send() {
     setBusy(true); setError(null)
     try {
       const transfer = await source.createPayout({
-        fromWalletId: wallet.id, amount: amountNum, currency: 'USDC',
+        customerId, fromWalletId: wallet.id, amount: amountNum, currency: 'USDC',
         toId: address.trim(), toCurrency: 'USDC',
         kind: 'wallet',
       })

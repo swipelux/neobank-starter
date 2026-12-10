@@ -15,7 +15,8 @@ export default function Profile() {
   const { source, mode, customer, customerId, wallet, accounts, reload, refreshCustomer } = useApp()
   const [busy, setBusy] = useState(false)
   const name = [customer?.personal?.firstName, customer?.personal?.lastName].filter(Boolean).join(' ')
-  const verification = customer?.verificationStatus ?? 'not_started'
+  // Live (API v3) customers carry no verification status; show none then.
+  const verification = customer?.verificationStatus
 
   async function verify() {
     setBusy(true)
@@ -45,13 +46,13 @@ export default function Profile() {
         <CardHeader className="pb-1">
           <CardTitle className="flex items-center justify-between text-sm">
             <span>{name || 'Customer'}</span>
-            <StatusBadge state={verification} />
+            {verification && <StatusBadge state={verification} />}
           </CardTitle>
           <CardDescription>{customer?.personal?.email}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-2">
           <CopyField label="Customer id" value={customerId} />
-          {verification !== 'approved' && (
+          {verification && verification !== 'approved' && (
             <Button size="sm" variant="outline" disabled={busy} onClick={verify}>
               {busy && <Loader2 className="size-4 animate-spin" />} Verify identity
             </Button>

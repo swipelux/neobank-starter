@@ -20,9 +20,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          # Full history so the complexity gate can diff base..head.
-          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -44,6 +41,29 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  complexity-gate:
+    # This name is the GitHub status-check context. It must stay byte-for-byte
+    # equal to the required check in the org "Protect main" ruleset: under any
+    # other name the required check never reports and no pull request can merge.
+    name: "Complexity gate (cognitive ≤ 15, MI ≥ 75)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Full history so the gate can diff base..head.
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
 
       - name: Complexity gate
         env:
