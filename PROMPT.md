@@ -15,8 +15,9 @@ Then run the fallback chain on what they give you:
 3. **Name only** → invent a tasteful identity yourself (palette + tone fitting the
    name and industry). State clearly what you chose and why.
 
-After that opening question, ask again ONLY if genuinely blocked (e.g. the site is
-unreachable). Otherwise pick sensible defaults and say so in your summary.
+If the website is unreachable, use the description or name fallback. Ask again
+only when missing information materially changes the requested result.
+Otherwise pick sensible defaults and say so in your summary.
 
 ## 2. Apply it
 1. `git checkout -b brand/<client-slug>`

@@ -7,8 +7,8 @@ import { Button } from '@/components/ui/button'
 export const MAKE_IT_YOURS_PROMPT = `Clone and set up the Swipelux neobank starter, then re-brand it as mine:
   git clone https://github.com/swipelux/neobank-starter && cd neobank-starter && npm install
 Read AGENTS.md, then follow PROMPT.md to re-brand this neobank demo into my product.
-Start by asking me my company name and any brand notes (website, colors, vibe, audience);
-derive the rest from there, or choose tastefully if I give you little. Apply it on a new git
+If you don't know my company name, ask once and invite any optional brand notes.
+Use what I've already shared and infer the rest. Apply it on a new git
 branch by editing only src/theme.css and src/brand.config.ts, keep all tests and the build
 green, then run it (npm run dev) and show me the result and what you chose.`
 
