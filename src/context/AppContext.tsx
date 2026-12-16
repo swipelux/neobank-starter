@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { AppContext } from './appContext'
+import { AppContext } from './app-context'
 import { getSource } from '@/data'
 import { getMode } from '@/data/mode'
 import { demoStore } from '@/data/demo/store'

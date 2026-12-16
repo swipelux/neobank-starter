@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { brand } from '../brand.config'
-import { ExplainerContext } from './explainerContext'
+import { ExplainerContext } from './explainer-context'
 
 export function ExplainerProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(brand.explainerDefaultOn)

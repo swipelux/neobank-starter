@@ -1,6 +1,6 @@
 import { useContext } from 'react'
-import { ExplainerContext } from './explainerContext'
-import type { ExplainerContextValue } from './explainerContext'
+import { ExplainerContext } from './explainer-context'
+import type { ExplainerContextValue } from './explainer-context'
 
 export function useExplainer(): ExplainerContextValue {
   const ctx = useContext(ExplainerContext)
