@@ -1,6 +1,6 @@
 import { useContext } from 'react'
-import { AppContext } from './appContext'
-import type { AppContextValue } from './appContext'
+import { AppContext } from './app-context'
+import type { AppContextValue } from './app-context'
 
 export function useApp(): AppContextValue {
   const ctx = useContext(AppContext)
