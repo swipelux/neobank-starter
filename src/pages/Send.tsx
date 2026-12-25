@@ -27,7 +27,7 @@ export default function Send() {
   const [newIban, setNewIban] = useState('')
   const [amount, setAmount] = useState('')
   const [currency, setCurrency] = useState<string | null>(null)
-  const [quote, setQuote] = useState<Quote | null>(null)
+  const [latestQuote, setQuote] = useState<Quote | null>(null)
   const [busy, setBusy] = useState(false)
   const [sent, setSent] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -37,7 +37,12 @@ export default function Send() {
   const selectedCurrency = currency ?? defaultCurrency
   const amountNum = Number(amount)
   const validAmount = Number.isFinite(amountNum) && amountNum > 0
-  const freshQuote = Boolean(quote && Number(quote.from?.amount) === amountNum && quote.from?.currency === selectedCurrency)
+  // A quote pays one account one amount. One that arrives after the form changed
+  // is for a different payment, so it is never shown or confirmed.
+  const quote = latestQuote
+    && latestQuote.to?.identifier === selected?.account.id
+    && Number(latestQuote.from?.amount) === amountNum
+    && latestQuote.from?.currency === selectedCurrency ? latestQuote : null
 
   useEffect(() => {
     if (!customerId) return
@@ -102,7 +107,11 @@ export default function Send() {
         customerId, fromWalletId: wallet.id, amount: amountNum, currency: selectedCurrency,
         toAccountId: selected.account.id, toCurrency: selected.account.currency ?? 'EUR',
       })
-      setQuote({ ...q, from: { ...q.from, amount: amountNum, currency: selectedCurrency } })
+      setQuote({
+        ...q,
+        from: { ...q.from, amount: amountNum, currency: selectedCurrency },
+        to: { ...q.to, identifier: selected.account.id },
+      })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Quote failed.')
     } finally {
@@ -111,11 +120,11 @@ export default function Send() {
   }
 
   async function confirm() {
-    if (!wallet || !selected || !validAmount || !freshQuote) return
+    if (!wallet || !selected || !validAmount || !quote) return
     setBusy(true); setError(null)
     try {
       const transfer = await source.createPayout({
-        customerId, quoteId: quote?.id, fromWalletId: wallet.id, amount: amountNum, currency: selectedCurrency,
+        customerId, quoteId: quote.id, fromWalletId: wallet.id, amount: amountNum, currency: selectedCurrency,
         toId: selected.account.id, toCurrency: selected.account.currency ?? 'EUR',
         kind: 'bank',
       })
@@ -233,7 +242,7 @@ export default function Send() {
               {error && <p className="text-sm text-destructive">{error}</p>}
 
               {quote ? (
-                <Button className="w-full" disabled={busy || !freshQuote} onClick={confirm}>
+                <Button className="w-full" disabled={busy} onClick={confirm}>
                   {busy && <Loader2 className="size-4 animate-spin" />} Confirm payout
                 </Button>
               ) : (
