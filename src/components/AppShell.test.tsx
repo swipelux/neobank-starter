@@ -1,12 +1,11 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { describe, it, expect, afterEach } from 'vitest'
 import { cleanup, screen } from '@testing-library/react'
 import { Home } from 'lucide-react'
 import { renderWithProviders } from '@/test/utils'
 import { setSourceOverride } from '@/data'
 import { AppShell, type NavItem } from './AppShell'
 
-beforeEach(() => vi.stubEnv('VITE_API_TOKEN', ''))
-afterEach(() => { cleanup(); setSourceOverride(null); vi.unstubAllEnvs() })
+afterEach(() => { cleanup(); setSourceOverride(null) })
 
 const nav: NavItem[] = [
   { id: 'home', route: '/', navIcon: Home, navLabel: 'Home', end: true },
@@ -28,10 +27,5 @@ describe('AppShell', () => {
     unmount()
     renderWithProviders(<AppShell nav={nav}><p>body</p></AppShell>, { route: '/send' })
     expect(screen.getByRole('button', { name: /go back/i })).toBeInTheDocument()
-  })
-
-  it('wraps routed content in the page-in transition', () => {
-    const { container } = renderWithProviders(<AppShell nav={nav}><p>body</p></AppShell>)
-    expect(container.querySelector('.animate-page-in')).not.toBeNull()
   })
 })

@@ -7,8 +7,8 @@ import { DemoBanner } from './DemoBanner'
 import * as mode from '@/data/mode'
 
 describe('demo banner + go live', () => {
-  beforeEach(() => { localStorage.clear(); vi.stubEnv('VITE_API_TOKEN', '') })
-  afterEach(() => { cleanup(); setSourceOverride(null); vi.unstubAllEnvs(); vi.restoreAllMocks() })
+  beforeEach(() => { localStorage.clear() })
+  afterEach(() => { cleanup(); setSourceOverride(null); vi.restoreAllMocks() })
 
   it('shows the banner with a Go live button in demo mode', () => {
     renderWithProviders(<DemoBanner />)

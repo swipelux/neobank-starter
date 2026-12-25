@@ -1,11 +1,10 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { describe, it, expect, afterEach } from 'vitest'
 import { screen } from '@testing-library/react'
 import { renderWithProviders } from '@/test/utils'
 import { setSourceOverride } from '@/data'
 import Home from './Home'
 
-beforeEach(() => vi.stubEnv('VITE_API_TOKEN', ''))
-afterEach(() => { setSourceOverride(null); vi.unstubAllEnvs() })
+afterEach(() => { setSourceOverride(null) })
 
 describe('Home', () => {
   it('shows greeting, balance and recent activity from the demo persona', async () => {

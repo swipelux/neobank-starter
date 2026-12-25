@@ -8,7 +8,6 @@ vi.mock('axios')
 describe('mode', () => {
   beforeEach(() => {
     localStorage.clear()
-    vi.stubEnv('VITE_API_TOKEN', '')
   })
 
   it('no key → demo; stored key → live', () => {

@@ -1,12 +1,11 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { describe, it, expect, afterEach } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '@/test/utils'
 import { setSourceOverride } from '@/data'
 import Send from './Send'
 
-beforeEach(() => vi.stubEnv('VITE_API_TOKEN', ''))
-afterEach(() => { setSourceOverride(null); vi.unstubAllEnvs() })
+afterEach(() => { setSourceOverride(null) })
 
 describe('Send', () => {
   it('bank flow: pick recipient → quote → confirm → success', async () => {

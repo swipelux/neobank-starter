@@ -13,6 +13,29 @@ function nameOf(c: Customer): string {
   return [c.personal?.firstName, c.personal?.lastName].filter(Boolean).join(' ') || c.id
 }
 
+export function CustomerList({ customers, activeId, onPick }: { customers: Customer[]; activeId?: string; onPick: (id: string) => void }) {
+  return customers.map(c => {
+    const active = c.id === activeId
+    return (
+      <button
+        key={c.id}
+        type="button"
+        onClick={() => onPick(c.id)}
+        className={cn('flex w-full items-center gap-3 rounded-lg border px-3 py-2 text-left', active ? 'border-ring bg-accent' : 'hover:bg-accent')}
+      >
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted">
+          <UserRound className="size-4 text-muted-foreground" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-medium">{nameOf(c)}</span>
+          <span className="block truncate text-xs text-muted-foreground">{c.type ?? 'individual'} · {c.id}</span>
+        </span>
+        {active && <Check className="size-4 shrink-0 text-success" />}
+      </button>
+    )
+  })
+}
+
 // "Log in as" picker. Demo: switch between seeded personas. Live: list the
 // merchant's Swipelux customers (GET /v3/customers). Session entry, not auth.
 export function CustomerSwitcher({ trigger }: { trigger: ReactNode }) {
@@ -61,26 +84,7 @@ export function CustomerSwitcher({ trigger }: { trigger: ReactNode }) {
           {!loading && customers?.length === 0 && (
             <p className="text-sm text-muted-foreground">No customers yet — onboard one to get started.</p>
           )}
-          {customers?.map(c => {
-            const active = c.id === customerId
-            return (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => pick(c.id)}
-                className={cn('flex w-full items-center gap-3 rounded-lg border px-3 py-2 text-left', active ? 'border-ring bg-accent' : 'hover:bg-accent')}
-              >
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted">
-                  <UserRound className="size-4 text-muted-foreground" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium">{nameOf(c)}</span>
-                  <span className="block truncate text-xs text-muted-foreground">{c.type ?? 'individual'} · {c.id}</span>
-                </span>
-                {active && <Check className="size-4 shrink-0 text-success" />}
-              </button>
-            )
-          })}
+          {customers && <CustomerList customers={customers} activeId={customerId} onPick={pick} />}
           <Button variant="outline" className="w-full gap-1" onClick={() => { setOpen(false); navigate('/onboarding') }}>
             <Plus className="size-4" /> Onboard a new customer
           </Button>

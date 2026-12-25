@@ -30,6 +30,5 @@ export function transferTitle(t: Transfer): string {
     case 'offramp': return 'Bank payout'
     case 'onramp': return 'Deposit'
     case 'wallet_to_wallet': return 'Wallet transfer'
-    default: return 'Transfer'
   }
 }
