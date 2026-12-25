@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Check, CircleDot, ExternalLink, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useExplainer } from '@/context/useExplainer'
@@ -25,6 +25,7 @@ const ONBOARDING_DONE: Record<string, number> = {
 export function ExplainerDrawer() {
   const { open, setOpen } = useExplainer()
   const [active, setActive] = useState<ActiveFlow | null>(null)
+  const onboardingDone = useRef(0)
   // Drive the slide-in: mount translated off-screen, then flip to visible.
   const [shown, setShown] = useState(false)
   useEffect(() => {
@@ -43,11 +44,16 @@ export function ExplainerDrawer() {
     }
     const key = EVENT_FLOW[e.type]
     if (!key) return
-    setOpen(true) // an operation started — surface the explainer to narrate it
     if (key === 'onboarding') {
-      setActive({ key, transferId: null, done: ONBOARDING_DONE[e.type] ?? 0 })
+      const done = ONBOARDING_DONE[e.type] ?? 0
+      // KYC approval can arrive after the wallet and the account. It is not news then.
+      if (e.type !== 'customer.created' && done < onboardingDone.current) return
+      onboardingDone.current = done
+      setOpen(true)
+      setActive({ key, transferId: null, done })
       return
     }
+    setOpen(true) // an operation started — surface the explainer to narrate it
     const transfer = 'transfer' in e ? e.transfer : null
     setActive({
       key,
