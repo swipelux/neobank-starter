@@ -34,6 +34,21 @@ describe('ExplainerDrawer', () => {
     expect(screen.getAllByTestId('step-done')).toHaveLength(4)
   })
 
+  it('keeps the wallet and account done when KYC is approved after them', () => {
+    renderWithProviders(<><ForceOpen /><ExplainerDrawer /></>)
+    const customer = { id: 'cus_1' }
+    act(() => {
+      emitAction({ type: 'customer.created', customer })
+      emitAction({ type: 'wallet.provisioned', wallet: { id: 'acc_1' } })
+      emitAction({ type: 'account.issued', account: { id: 'acc_2' } })
+    })
+    expect(screen.getAllByTestId('step-done')).toHaveLength(4)
+    act(() => emitAction({ type: 'kyc.approved' }))
+    expect(screen.getAllByTestId('step-done')).toHaveLength(4)
+    act(() => emitAction({ type: 'customer.created', customer }))
+    expect(screen.getAllByTestId('step-done')).toHaveLength(1)
+  })
+
   it('shows idle hint when nothing happened yet', () => {
     renderWithProviders(<><ForceOpen /><ExplainerDrawer /></>)
     expect(screen.getByText(/do something/i)).toBeInTheDocument()

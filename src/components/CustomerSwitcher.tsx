@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Check, Loader2, Plus, UserRound } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -19,19 +19,20 @@ export function CustomerSwitcher({ trigger }: { trigger: ReactNode }) {
   const { source, mode, customerId, reload } = useApp()
   const [open, setOpen] = useState(false)
   const [customers, setCustomers] = useState<Customer[] | null>(null)
-  const [loading, setLoading] = useState(false)
+  const loading = open && !customers
   const navigate = useNavigate()
 
-  function onOpenChange(next: boolean) {
-    setOpen(next)
-    if (next && !customers) {
-      setLoading(true)
-      source.listCustomers()
-        .then(setCustomers)
-        .catch(() => setCustomers([]))
-        .finally(() => setLoading(false))
-    }
-  }
+  // Listed anew each time it opens: onboarding, Go live and a failed load all
+  // leave an older list behind.
+  useEffect(() => {
+    if (!open) return
+    let cancelled = false
+    setCustomers(null)
+    source.listCustomers()
+      .then(list => { if (!cancelled) setCustomers(list) })
+      .catch(() => { if (!cancelled) setCustomers([]) })
+    return () => { cancelled = true }
+  }, [open, source])
 
   function pick(id: string) {
     if (mode === 'demo') demoStore.setActiveCustomer(id)
@@ -41,7 +42,7 @@ export function CustomerSwitcher({ trigger }: { trigger: ReactNode }) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
