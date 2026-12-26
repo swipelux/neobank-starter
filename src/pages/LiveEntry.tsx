@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Loader2, UserRound } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
+import { CustomerList } from '@/components/CustomerSwitcher'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -32,8 +33,6 @@ export default function LiveEntry() {
     reload()
   }
 
-  const name = (c: Customer) => [c.personal?.firstName, c.personal?.lastName].filter(Boolean).join(' ') || c.id
-
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center gap-5 px-4 py-10">
       <div className="text-center">
@@ -56,22 +55,7 @@ export default function LiveEntry() {
           {!loading && customers?.length === 0 && (
             <p className="text-sm text-muted-foreground">No customers in this workspace yet — onboard your first below.</p>
           )}
-          {customers?.map(c => (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => pick(c.id)}
-              className="flex w-full items-center gap-3 rounded-lg border px-3 py-2 text-left hover:bg-accent"
-            >
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted">
-                <UserRound className="size-4 text-muted-foreground" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">{name(c)}</span>
-                <span className="block truncate text-xs text-muted-foreground">{c.type ?? 'individual'} · {c.id}</span>
-              </span>
-            </button>
-          ))}
+          {customers && <CustomerList customers={customers} onPick={pick} />}
         </CardContent>
       </Card>
 

@@ -1,12 +1,11 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { describe, it, expect, afterEach } from 'vitest'
 import { cleanup, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '@/test/utils'
 import { setSourceOverride } from '@/data'
 import Activity from './Activity'
 
-beforeEach(() => vi.stubEnv('VITE_API_TOKEN', ''))
-afterEach(() => { cleanup(); setSourceOverride(null); vi.unstubAllEnvs() })
+afterEach(() => { cleanup(); setSourceOverride(null) })
 
 describe('Activity', () => {
   it('lists seeded transfers and opens a detail dialog', async () => {

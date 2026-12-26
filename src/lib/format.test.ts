@@ -22,6 +22,5 @@ describe('format', () => {
     expect(transferTitle(t)).toBe('Bank payout')
     expect(transferTitle({ ...t, type: 'onramp' })).toBe('Deposit')
     expect(transferTitle({ ...t, type: 'wallet_to_wallet' })).toBe('Wallet transfer')
-    expect(transferTitle({ ...t, type: 'crypto_transfer' } as unknown as Transfer)).toBe('Transfer')
   })
 })

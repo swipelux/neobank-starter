@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { AppProvider } from './AppContext'
 import { useApp } from './useApp'
@@ -23,7 +23,6 @@ describe('AppProvider', () => {
   beforeEach(() => {
     sessionStorage.clear()
     localStorage.clear()
-    vi.stubEnv('VITE_API_TOKEN', '')
     demoStore.reset()
     setSourceOverride(withTracking(createDemoSource({ latencyMs: 0 })))
   })

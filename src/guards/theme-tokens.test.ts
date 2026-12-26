@@ -21,13 +21,7 @@ describe('theme token guard', () => {
   it('no raw color literals in components/pages', () => {
     const offenders: string[] = []
     for (const dir of UI_DIRS) {
-      let files: string[]
-      try {
-        files = walk(join(SRC, dir))
-      } catch {
-        continue // dir may not exist yet
-      }
-      for (const file of files) {
+      for (const file of walk(join(SRC, dir))) {
         const rel = relative(SRC, file).replace(/\\/g, '/')
         if (EXEMPT_DIRS.some(ex => rel.startsWith(ex))) continue
         const lines = readFileSync(file, 'utf8').split('\n')
