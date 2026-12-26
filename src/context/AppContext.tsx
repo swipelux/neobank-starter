@@ -89,7 +89,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => clearInterval(id)
   }, [mode, source])
 
-  const addTransfer = useCallback((t: Transfer) => setTransferLog(prev => [t, ...prev]), [])
+  const addTransfer = useCallback((t: Transfer) => {
+    setTransferLog(prev => [t, ...prev])
+    // One that is already completed gets no transfer.updated, e.g. a sandbox top-up.
+    if (t.state === 'completed') refreshWalletRef.current()
+  }, [])
 
   const refreshWallet = useCallback(() => {
     if (!customerId) return

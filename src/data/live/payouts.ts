@@ -2,6 +2,7 @@
 // customer's capabilities, POST /v3/transfers executes that quote.
 import { client } from './client'
 import { many, one, type V3Account, type V3Quote, type V3Transfer } from './normalize'
+import { outcomeUnknown, quoteExpired } from './retries'
 import type { PayoutInput, PayoutQuoteInput } from '../types'
 
 interface V3Capability {
@@ -84,15 +85,29 @@ async function quoteWalletSend(customerId: string, input: PayoutInput): Promise<
   })
 }
 
+// Quotes of sends that got no clear answer. The money may have left, so sending
+// the same again executes the same quote, which the API does only once.
+const unanswered = new Map<string, string>()
+
+async function quoteFor(input: PayoutInput): Promise<string> {
+  const quote = input.kind === 'wallet'
+    ? await quoteWalletSend(requireCustomer(input.customerId), input)
+    : await quoteBankPayout({ ...input, toAccountId: input.toId })
+  return quote.id
+}
+
 // Executes the quote the user confirmed when its id is given; otherwise
 // quotes first.
 export async function executePayout(input: PayoutInput): Promise<V3Transfer> {
-  let quoteId = input.quoteId
-  if (!quoteId) {
-    const quote = input.kind === 'wallet'
-      ? await quoteWalletSend(requireCustomer(input.customerId), input)
-      : await quoteBankPayout({ ...input, toAccountId: input.toId })
-    quoteId = quote.id
+  const send = JSON.stringify(input)
+  const quoteId = input.quoteId ?? unanswered.get(send) ?? await quoteFor(input)
+  try {
+    const transfer = one<V3Transfer>(await client.post('/v3/transfers', { quoteId }))
+    unanswered.delete(send)
+    return transfer
+  } catch (err) {
+    if (outcomeUnknown(err)) unanswered.set(send, quoteId)
+    else if (quoteExpired(err)) unanswered.delete(send)
+    throw err
   }
-  return one<V3Transfer>(await client.post('/v3/transfers', { quoteId }))
 }
